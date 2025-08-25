@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Saving Scheme Advisor</title>
+    <style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+    border-radius: 12px;
+    background: #f9f9f9;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  h2 { text-align: center; }
+
+  .description {
+  background: linear-gradient(90deg, #e0f0ff, #f0f8ff); /* subtle gradient */
+  padding: 20px 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  font-size: 15px;
+  line-height: 1.6;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  position: relative;
+  border-left: 5px solid #007BFF; /* accent line */
+}
+.description::before {
+  content: "ℹ️"; /* info icon */
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+}
+.description p {
+  margin: 0 0 0 30px; /* leave space for icon */
+}
+
+  label { display: flex; align-items: center; margin: 12px 0 6px; font-weight: bold; }
+  label span.info {
+    display: inline-block;
+    margin-left: 6px;
+    color: #007BFF;
+    cursor: pointer;
+    font-weight: normal;
+    font-size: 14px;
+  }
+
+  .row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 16px; /* spacing after the row */
+  }
+
+  .row > div {
+    flex: 1;
+    padding: 0 5px;   /* optional: small inner padding */
+  }
+
+  input, select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #007BFF;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+  }
+  button:hover { background: #0056b3; }
+
+  .response-box {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 10px;
+    background: #eef;
+    white-space: pre-wrap;
+    font-size: 15px;
+    min-height: 100px;
+  }
+  .response-section {
+  background: #fff;
+  border-left: 5px solid #007BFF;
+  padding: 15px 20px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+  font-size: 15px;
+}
+.response-section h4 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: #007BFF;
+}
+.input-with-symbol {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-symbol .symbol {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  font-size: 16px;
+  color: #555;
+}
+
+.input-with-symbol input {
+  padding-left: 25px; /* space for the symbol */
+  width: 100%;
+  box-sizing: border-box;
+}
+  .spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #007BFF;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+  }
+
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h2>Saving Scheme Advisor</h2>
+
+<!-- Login Form -->
+<div id="loginContainer">
+    <h2>Login</h2>
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Email" required />
+        <input type="password" id="password" placeholder="Password" required />
+        <button type="submit">Login</button>
+    </form>
+    <p>
+        Don’t have an account?
+        <button id="goToRegisterBtn">Register</button>
+    </p>
+</div>
+
+<!-- Registration Form (hidden initially) -->
+<div id="registerContainer" style="display: none;">
+    <h2>Register</h2>
+    <form id="registerForm">
+        <input type="text" id="regName" placeholder="Name" required />
+        <input type="email" id="regEmail" placeholder="Email" required />
+        <input type="password" id="regPassword" placeholder="Password" required />
+        <button type="submit">Register</button>
+    </form>
+    <p>
+        Already have an account?
+        <button id="goToLoginBtn">Back to Login</button>
+    </p>
+</div>
+
+
+<!-- ✅ Suggestion Form (hidden until login) -->
+<form id="suggestionForm" class="hidden">
+    <!-- Description / Directions -->
+    <div class="description">
+        <p>
+            Welcome to the Saving Scheme Advisor!
+            Please fill in your monthly income and expenses,
+            select your financial goal and risk preference, and click “Get Suggestions.”
+            The AI will recommend a saving plan tailored to your inputs.
+        </p>
+    </div>
+
+    <!-- Monthly Income + Expenses in one row -->
+    <div class="row">
+        <div>
+            <label for="income">
+                Monthly Income
+                <span class="info" title="Your total monthly income before expenses.">ℹ️</span>
+            </label>
+            <div class="input-with-symbol">
+                <span class="symbol">₹</span>
+                <input type="number" id="income" required>
+            </div>
+        </div>
+
+        <div>
+            <label for="expenses">
+                Monthly Expenses
+                <span class="info" title="Your average monthly spending on bills, groceries, etc.">ℹ️</span>
+            </label>
+            <div class="input-with-symbol">
+                <span class="symbol">₹</span>
+                <input type="number" id="expenses" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Goal + Risk Level in one row -->
+    <div class="row">
+        <div>
+            <label for="goal">
+                Financial Goal
+                <span class="info" title="Select your main goal for saving (e.g., retirement, house).">ℹ️</span>
+            </label>
+            <select id="goal">
+                <option value="retirement">Retirement</option>
+                <option value="education">Education</option>
+                <option value="house">Buy a House</option>
+                <option value="vacation">Vacation</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="risk">
+                Risk Level
+                <span class="info" title="Your risk tolerance: Low, Medium, or High.">ℹ️</span>
+            </label>
+            <select id="risk">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+        </div>
+    </div>
+
+    <button type="submit">Get Suggestions</button>
+</form>
+<div id="loading" class="spinner hidden"></div>
+<!-- ✅ Response Box -->
+<div id="response" class="hidden">
+    <div id="suggestionBox" class="response-section"></div>
+    <div id="amountBox" class="response-section"></div>
+    <div id="investmentBox" class="response-section"></div>
+</div>
+
+<button id="logoutBtn" type="button" class="hidden" style="margin-bottom:20px;background: orange;">Logout</button>
+
+<script>
+  let jwtToken = null;
+
+  // 🔹 DOM elements
+  const loginForm = document.getElementById("loginForm");
+  const suggestionForm = document.getElementById("suggestionForm");
+  const responseDiv = document.getElementById("response");
+  const registerForm = document.getElementById("registerForm");
+  const loginContainer = document.getElementById("loginContainer");
+  const registerContainer = document.getElementById("registerContainer");
+  const goToRegisterBtn = document.getElementById("goToRegisterBtn");
+  const goToLoginBtn = document.getElementById("goToLoginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  // 🔹 Switch to Register form
+  goToRegisterBtn.addEventListener("click", () => {
+    loginContainer.style.display = "none";
+    registerContainer.style.display = "block";
+  });
+
+  // 🔹 Switch back to Login form
+  goToLoginBtn.addEventListener("click", () => {
+    registerContainer.style.display = "none";
+    loginContainer.style.display = "block";
+  });
+
+  // 🔹 Handle registration
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("regName").value;
+    const email = document.getElementById("regEmail").value;
+    const password = document.getElementById("regPassword").value;
+
+    try {
+      const response = await fetch("/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }) // ✅ matches UserRegistrationRequest
+      });
+
+      const message = await response.text(); // read as plain text
+
+      if (response.ok) {
+        alert("✅ " + message); // "User registered successfully with email: xyz"
+        registerForm.reset();
+        // Switch back to login
+        registerContainer.style.display = "none";
+        loginContainer.style.display = "block";
+      } else {
+        alert("❌ Registration failed: " + message);
+      }
+    } catch (err) {
+      console.error("Error:", err);
+      alert("❌ Error during registration");
+    }
+  });
+
+  // 🔹 Handle login
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const creds = {
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    };
+
+    const res = await fetch("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(creds)
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      jwtToken = data.token;
+      alert(data.message);
+
+      // Show suggestion form, hide login
+      loginContainer.style.display = "none";  // hides login form + "Don’t have an account?"
+      suggestionForm.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+
+      suggestionForm.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+
+      registerContainer.style.display = "none";
+      showRegisterBtn.style.display = "none";   // hide "Register New User" button
+      goToRegisterBtn.style.display = "none";   // hide "Don't have an account?" link
+    } else {
+      const err = await res.text();
+      alert("Login failed! " + err);
+    }
+  });
+
+  // 🔹 Handle suggestions
+  suggestionForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    if (!jwtToken) {
+      alert("Please login first!");
+      return;
+    }
+
+    const data = {
+      monthlyIncome: document.getElementById("income").value,
+      monthlyExpenses: document.getElementById("expenses").value,
+      goal: document.getElementById("goal").value,
+      riskLevel: document.getElementById("risk").value
+    };
+
+    // Show spinner
+    document.getElementById("loading").classList.remove("hidden");
+    responseDiv.classList.add("hidden");
+
+    const res = await fetch("/user/suggestions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + jwtToken
+      },
+      body: JSON.stringify(data)
+    });
+
+    // Hide spinner
+    document.getElementById("loading").classList.add("hidden");
+
+    if (res.ok) {
+      let json;
+      try {
+        json = await res.json();
+      } catch (err) {
+        const text = await res.text();
+        console.error("Invalid JSON response:", text);
+        responseDiv.classList.remove("hidden");
+        responseDiv.innerHTML = `<div class="response-section" style="border-left-color:red;">
+          Invalid response from server:<br>${text}
+        </div>`;
+        return;
+      }
+
+      responseDiv.classList.remove("hidden");
+
+      document.getElementById("suggestionBox").innerHTML =
+        `<h4>Suggestion</h4>${json.suggestion || "N/A"}`;
+      document.getElementById("amountBox").innerHTML =
+        `<h4>Recommended Amount</h4>${json.recommendedAmount || "N/A"}`;
+      document.getElementById("investmentBox").innerHTML =
+        `<h4>Investment Options</h4>${json.investmentOptions || "N/A"}`;
+    } else {
+      responseDiv.classList.remove("hidden");
+      responseDiv.innerHTML = `<div class="response-section" style="border-left-color:red;">
+        Error: ${res.status}
+      </div>`;
+    }
+  });
+
+  // 🔹 Handle logout
+  logoutBtn.addEventListener("click", () => {
+    jwtToken = null;
+    loginForm.reset();
+    suggestionForm.reset();
+
+    suggestionForm.classList.add("hidden");
+    responseDiv.classList.add("hidden");
+    logoutBtn.classList.add("hidden");
+    loginContainer.style.display = "block"; // show login + register trigger again
+    suggestionForm.classList.add("hidden");
+    responseDiv.classList.add("hidden");
+    logoutBtn.classList.add("hidden");
+
+    // ✅ Show registration options again
+    showRegisterBtn.style.display = "inline-block";
+    goToRegisterBtn.style.display = "inline-block";
+
+
+    alert("You have been logged out successfully!");
+  });
+</script>
+
+
+</body>
+</html>

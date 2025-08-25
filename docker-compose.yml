@@ -1,0 +1,52 @@
+services:
+  mysql:
+    image: mysql:latest
+    restart: always
+    environment:
+      MYSQL_DATABASE: savingDB
+      MYSQL_ROOT_PASSWORD: root   # root password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    container_name: saving-scheme-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # Spring Datasource (points to the mysql service, not localhost)
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/savingdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+      #LLM config
+      API_KEY: ## your OpenRouter API key here ##
+      BASE_URL: ## your OpenRouter base URL here, e.g. https://openrouter.ai/api/v1 ##
+      MODEL: ## model name here, e.g. gpt-4o-mini ##
+
+      # Hibernate
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+
+      # Server
+      SERVER_PORT: "8080"
+
+      # JWT (override the ones in application.yml)
+      SPRING_SECURITY_JWT_SECRET: "mySuperSecretKeyThatIsAtLeast32CharsLong"
+      SPRING_SECURITY_JWT_EXPIRATION: "3600000"
+
+      # If you use profiles:
+      # SPRING_PROFILES_ACTIVE: docker
+
+    ports:
+      - "8191:8080"   # host:container
+volumes:
+  db-data:

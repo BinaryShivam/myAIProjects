@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/savingDB
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update   # for dev; later we use 'validate' in prod
+    show-sql: true
+    properties:
+      format_sql: true
+
+  application:
+    name: saving-scheme-advisor
+
+logging:
+  level:
+    org.springframework.security: DEBUG # Enable debug logging for Spring Security
+
+API_KEY: ${API_KEY}
+BASE_URL: ${BASE_URL}
+MODEL: ${MODEL}
+
+server:
+  port: 8191
